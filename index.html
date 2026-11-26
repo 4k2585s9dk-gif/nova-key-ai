@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA KEY AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#10111b;color:white;
+ font-family:Arial,sans-serif;padding:20px;
+}
+.app{max-width:480px;margin:auto}
+header{text-align:center;padding:25px 0}
+.logo{font-size:35px;font-weight:bold;color:#a78bfa}
+.tag{color:#aaa;font-size:13px}
+.panel{
+ background:#202235;border-radius:20px;
+ padding:18px;margin:15px 0;
+}
+select,textarea,button{
+ width:100%;padding:13px;border:0;
+ border-radius:12px;font-size:15px;
+}
+select,textarea{background:#30334b;color:white}
+textarea{height:100px;resize:vertical}
+button{
+ background:#8059ef;color:white;
+ font-weight:bold;margin-top:10px;
+}
+.keys{
+ display:grid;grid-template-columns:repeat(10,1fr);
+ gap:5px;margin-top:15px;
+}
+.key{
+ background:#343750;padding:12px 2px;
+ border-radius:7px;text-align:center;
+ font-size:13px;
+}
+.space{grid-column:span 5}
+.wide{grid-column:span 2}
+.output{color:#c4b5fd;min-height:25px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="logo">✦ NOVA KEY AI</div>
+ <p class="tag">YOUR LANGUAGE. YOUR KEYBOARD.</p>
+</header>
+
+<div class="panel">
+ <h3>🌍 Language</h3>
+ <select id="language">
+  <option>Sinhala</option>
+  <option>English</option>
+  <option>Korean</option>
+  <option>Japanese</option>
+  <option>Tamil</option>
+ </select>
+
+ <h3>⌨️ Type something</h3>
+ <textarea id="typing" placeholder="Type your message here..."></textarea>
+ <button onclick="speak()">🎤 Voice Typing</button>
+ <h3>✨ Your text</h3>
+ <div class="output" id="output">Your text will appear here.</div>
+</div>
+
+<div class="panel">
+ <h3>🎨 My Keyboard Theme</h3>
+ <input type="color" id="theme" value="#8059ef">
+ <button onclick="changeTheme()">Apply Theme</button>
+ <input type="file" accept="image/*" onchange="setPhoto(event)">
+</div>
+
+<div class="panel">
+ <h3>⌨️ Keyboard Preview</h3>
+ <div class="keys" id="keys"></div>
+</div>
+<p class="tag" style="text-align:center">
+ NOVA KEY AI • Version 1.0
+</p>
+</div>
+
+<script>
+const keys="QWERTYUIOPASDFGHJKLZXCVBNM".split("");
+const board=document.getElementById("keys");
+
+keys.forEach(k=>{
+ let b=document.createElement("div");
+ b.className="key";
+ b.textContent=k;
+ b.onclick=()=>{
+  document.getElementById("typing").value+=k.toLowerCase();
+ };
+ board.appendChild(b);
+});
+
+function changeTheme(){
+ document.querySelectorAll("button").forEach(b=>{
+  b.style.background=document.getElementById("theme").value;
+ });
+}
+
+function setPhoto(e){
+ if(e.target.files[0]){
+  document.querySelector(".panel:last-of-type").style.backgroundImage=
+  `url(${URL.createObjectURL(e.target.files[0])})`;
+ }
+}
+
+function speak(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert("Voice typing is not supported in this browser.");return;}
+ const r=new SR();
+ r.lang="si-LK";
+ r.onresult=e=>{
+  document.getElementById("typing").value+=
+  e.results[0][0].transcript;
+ };
+ r.start();
+}
+
+document.getElementById("typing").addEventListener("input",e=>{
+ document.getElementById("output").textContent=e.target.value;
+});
+</script>
+</body>
+</html>
